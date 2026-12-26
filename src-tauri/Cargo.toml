@@ -1,6 +1,6 @@
 [package]
 name = "pawbaddie"
-version = "0.1.6"
+version = "0.1.7"
 description = "A tiny, cute desktop pet that reminds you of your tasks. A Readime product."
 authors = ["Readime"]
 edition = "2021"
