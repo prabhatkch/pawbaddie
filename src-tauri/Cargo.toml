@@ -1,13 +1,13 @@
 [package]
-name = "pawbabu"
-version = "0.1.5"
+name = "pawbaddie"
+version = "0.1.6"
 description = "A tiny, cute desktop pet that reminds you of your tasks. A Readime product."
 authors = ["Readime"]
 edition = "2021"
 license = "MIT"
 
 [lib]
-name = "pawbabu_lib"
+name = "pawbaddie_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
