@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Pawbabu",
+  "productName": "Pawbaddie",
   "version": "0.1.5",
   "identifier": "com.readime.pawbabu",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "pet",
-        "title": "Pawbabu",
+        "title": "Pawbaddie",
         "url": "index.html?window=pet",
         "width": 240,
         "height": 260,
@@ -30,7 +30,7 @@
       },
       {
         "label": "manager",
-        "title": "Pawbabu by Readime — Tasks & Pets",
+        "title": "Pawbaddie by Readime — Tasks & Character",
         "url": "index.html?window=manager",
         "width": 820,
         "height": 640,

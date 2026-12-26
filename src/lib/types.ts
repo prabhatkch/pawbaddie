@@ -1,4 +1,4 @@
-export type PetId = 'cat' | 'dog' | 'elephant' | 'panda' | 'mouse' | 'deer'
+export type PetId = 'cat' | 'dog' | 'elephant' | 'panda' | 'mouse' | 'deer' | 'custom'
 
 export type PetState = 'idle' | 'blink' | 'happy' | 'alert' | 'sleep' | 'celebrate'
 
@@ -34,6 +34,7 @@ export interface AppSettings {
   petSize: PetSize
   petVisible: boolean
   userName: string
+  customPetDataUrl?: string
 }
 
 export interface AppData {

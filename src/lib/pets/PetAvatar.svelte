@@ -10,9 +10,16 @@
   export let pet: PetId = 'cat'
   export let state: PetState = 'idle'
   export let size = 120
+  export let customPetDataUrl: string | undefined = undefined
 </script>
 
-{#if pet === 'dog'}
+{#if pet === 'custom' && customPetDataUrl}
+  <img
+    src={customPetDataUrl}
+    alt="Custom desktop pet"
+    style="width: {size}px; height: {size}px; object-fit: contain; display: block; border-radius: 14px;"
+  />
+{:else if pet === 'dog'}
   <DogPet {state} {size} />
 {:else if pet === 'elephant'}
   <ElephantPet {state} {size} />

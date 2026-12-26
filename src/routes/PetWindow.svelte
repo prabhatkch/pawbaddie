@@ -151,7 +151,7 @@
         petState = $settingsStore.dnd ? 'sleep' : 'idle'
       }
     }}
-    title="Drag to move • Double-click to open Pawbabu"
+    title="Drag to move • Double-click to open Pawbaddie"
   >
     <button
       type="button"
@@ -163,7 +163,7 @@
     >
       ✕
     </button>
-    <PetAvatar pet={currentPet} state={petState} size={petSizePx} />
+    <PetAvatar pet={currentPet} state={petState} size={petSizePx} customPetDataUrl={$settingsStore.customPetDataUrl} />
   </div>
 </main>
 

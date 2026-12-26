@@ -17,22 +17,19 @@
   import TaskForm from '../lib/components/TaskForm.svelte'
   import Toggle from '../lib/components/Toggle.svelte'
 
-  type Tab = 'tasks' | 'pets' | 'settings'
-  let activeTab: Tab = 'tasks'
   let showTaskForm = false
   let editingTask: TaskItem | null = null
+  let customPetError = ''
   let unsub: (() => void) | null = null
 
   function openNewTask() {
     editingTask = null
     showTaskForm = true
-    activeTab = 'tasks'
   }
 
   function openEditTask(task: TaskItem) {
     editingTask = task
     showTaskForm = true
-    activeTab = 'tasks'
   }
 
   async function handleSaveTask(task: TaskItem) {
@@ -47,6 +44,29 @@
 
   async function handleSelectDefaultPet(id: PetId) {
     await patchSettings({ defaultPet: id })
+  }
+
+  function handleCustomPetUpload(e: Event) {
+    customPetError = ''
+    const input = e.currentTarget as HTMLInputElement
+    const file = input.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      customPetError = 'Please select an image file (PNG, JPG, GIF, or SVG).'
+      return
+    }
+    if (file.size > 512 * 1024) {
+      customPetError = 'Image must be 512 KB or smaller.'
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = async () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : ''
+      if (dataUrl) {
+        await patchSettings({ customPetDataUrl: dataUrl, defaultPet: 'custom' })
+      }
+    }
+    reader.readAsDataURL(file)
   }
 
   onMount(async () => {
@@ -69,10 +89,10 @@
 <div class="manager-shell">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-dot"><PetAvatar pet={$settingsStore.defaultPet} state="idle" size={34} /></span>
+      <span class="brand-dot"><PetAvatar pet={$settingsStore.defaultPet} state="idle" size={34} customPetDataUrl={$settingsStore.customPetDataUrl} /></span>
       <div>
         <div class="brand-title-row">
-          <h1>Pawbabu</h1>
+          <h1>Pawbaddie</h1>
           <span class="readime-pill">by Readime</span>
         </div>
         <p>
@@ -82,36 +102,9 @@
         </p>
       </div>
     </div>
-
-    <nav class="tabs" aria-label="Main sections">
-      <button
-        type="button"
-        class="tab-btn"
-        class:active={activeTab === 'tasks'}
-        on:click={() => {
-          activeTab = 'tasks'
-          showTaskForm = false
-        }}
-      >
-        Tasks
-      </button>
-      <button
-        type="button"
-        class="tab-btn"
-        class:active={activeTab === 'pets'}
-        on:click={() => (activeTab = 'pets')}
-      >
-        Pets
-      </button>
-      <button
-        type="button"
-        class="tab-btn"
-        class:active={activeTab === 'settings'}
-        on:click={() => (activeTab = 'settings')}
-      >
-        Settings
-      </button>
-    </nav>
+    <button type="button" class="btn-secondary" on:click={triggerTestReminder}>
+      Test Reminder
+    </button>
   </header>
 
   <main class="content">
@@ -122,7 +115,8 @@
       </div>
     {/if}
 
-    {#if activeTab === 'tasks'}
+    <!-- 1. MAIN BOX: Tasks & Reminders -->
+    <section class="one-box-section">
       {#if showTaskForm}
         <TaskForm
           initialTask={editingTask}
@@ -136,7 +130,7 @@
       {:else}
         <div class="section-head">
           <div>
-            <h2>Your Reminders</h2>
+            <h2>Main Box • Reminders</h2>
             <p>{$tasksStore.filter((t) => !t.done).length} upcoming tasks</p>
           </div>
           <button type="button" class="btn-add" on:click={openNewTask}>+ Add Task</button>
@@ -144,9 +138,9 @@
 
         {#if $tasksStore.length === 0}
           <div class="empty-state">
-            <div style="font-size: 36px; margin-bottom: 8px;">🐾</div>
+            <div style="font-size: 32px; margin-bottom: 8px;">🎀</div>
             <h3>No tasks yet</h3>
-            <p>Add a task in under 30 seconds and pick a buddy to remind you.</p>
+            <p>Add a reminder in seconds and let your character nudge you.</p>
             <button type="button" class="btn-add" on:click={openNewTask}>+ Add Your First Task</button>
           </div>
         {:else}
@@ -163,23 +157,14 @@
           </div>
         {/if}
       {/if}
-    {:else if activeTab === 'pets'}
-      <div class="section-head">
-        <div>
-          <h2>Choose Your Default Buddy</h2>
-          <p>Hover to see them wiggle, tap to set as your desktop friend.</p>
-        </div>
-        <button type="button" class="btn-secondary" on:click={triggerTestReminder}>
-          Test Reminder Bubble
-        </button>
-      </div>
+    </section>
 
-      <PetPicker selected={$settingsStore.defaultPet} onSelect={handleSelectDefaultPet} />
-    {:else}
+    <!-- 2. PROFILE -->
+    <section class="one-box-section">
       <div class="section-head">
         <div>
-          <h2>Settings</h2>
-          <p>Customize how Pawbabu behaves on your desktop.</p>
+          <h2>Profile</h2>
+          <p>Personalize how Pawbaddie greets you in reminders.</p>
         </div>
       </div>
 
@@ -187,15 +172,54 @@
         <div class="setting-row">
           <div>
             <div class="setting-title">Your name</div>
-            <div class="setting-sub">Your pet will call you by this name in reminders</div>
+            <div class="setting-sub">Your pet will call you by this name</div>
           </div>
           <input
             type="text"
             class="setting-input"
-            placeholder="e.g. Prabhat"
+            placeholder="e.g. Ananya"
             value={$settingsStore.userName}
             on:input={(e) => patchSettings({ userName: e.currentTarget.value })}
           />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SETTINGS: Customize Character & Behavior -->
+    <section class="one-box-section">
+      <div class="section-head">
+        <div>
+          <h2>Settings • Customize Your Character</h2>
+          <p>Pick a built-in companion or upload your own custom pet.</p>
+        </div>
+      </div>
+
+      <PetPicker selected={$settingsStore.defaultPet} onSelect={handleSelectDefaultPet} />
+
+      <div class="settings-card" style="margin-top: 14px;">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Add your own pet</div>
+            <div class="setting-sub">Upload a PNG, JPG, GIF, or SVG (max 512 KB)</div>
+            {#if customPetError}
+              <div style="color: #dc2626; font-size: 12px; margin-top: 4px;">{customPetError}</div>
+            {/if}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label class="btn-secondary" style="cursor:pointer;">
+              <span>{$settingsStore.customPetDataUrl ? 'Change Image' : 'Upload Pet'}</span>
+              <input type="file" accept="image/*" hidden on:change={handleCustomPetUpload} />
+            </label>
+            {#if $settingsStore.customPetDataUrl}
+              <button
+                type="button"
+                class="btn-secondary"
+                on:click={() => patchSettings({ customPetDataUrl: '', defaultPet: 'cat' })}
+              >
+                Remove
+              </button>
+            {/if}
+          </div>
         </div>
 
         <div class="setting-row">
@@ -213,7 +237,7 @@
         <div class="setting-row">
           <div>
             <div class="setting-title">Launch at login</div>
-            <div class="setting-sub">Start Pawbabu automatically when you sign in</div>
+            <div class="setting-sub">Start Pawbaddie automatically when you sign in</div>
           </div>
           <Toggle
             checked={$settingsStore.autostart}
@@ -280,10 +304,10 @@
       </div>
 
       <div class="about-card">
-        <strong>Pawbabu v0.1.5 • Made by Readime</strong>
+        <strong>Pawbaddie v0.1.5 • Made by Readime</strong>
         <span>100% local &amp; private — readime.com</span>
       </div>
-    {/if}
+    </section>
   </main>
 </div>
 
@@ -292,6 +316,28 @@
     max-width: 780px;
     margin: 0 auto;
     padding: 22px 24px 40px;
+  }
+
+  .one-box-section {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(236, 72, 153, 0.16);
+  }
+
+  .one-box-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+
+  :global(.readime-pill) {
+    background: #fdf2f8 !important;
+    color: #be185d !important;
+    border-color: #fbcfe8 !important;
+  }
+
+  :global(.btn-add) {
+    background: #ec4899 !important;
+    border-color: #ec4899 !important;
   }
 
   .topbar {
